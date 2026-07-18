@@ -1,0 +1,18 @@
+{
+  "name": "foundry-figma-bridge-plugin",
+  "private": true,
+  "scripts": {
+    "generate": "node generate-validator.mjs",
+    "build": "npm run generate && node build.mjs",
+    "check": "npm run generate && tsc --noEmit",
+    "test": "npm run generate && tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "latest",
+    "@types/node": "latest",
+    "ajv": "latest",
+    "esbuild": "latest",
+    "tsx": "latest",
+    "typescript": "latest"
+  }
+}

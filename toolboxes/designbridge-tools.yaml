@@ -1,0 +1,5 @@
+description: Read-only GitHub tools for DesignBridge
+connections:
+    - name: github-mcp-readonly
+tools:
+    - type: toolbox_search_preview

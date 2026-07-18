@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+requiredVersions:
+    extensions:
+        azure.ai.agents: '>=1.0.0-beta.4'
+name: foundry-figma-design-bridge
+services:
+    DesignBridge-Hackathon:
+        project: src/github-copilot-invocations
+        host: azure.ai.agent
+        language: python
+        docker:
+            path: Dockerfile
+            context: .
+            platform: linux/amd64
+        uses:
+            - ai-project
+        container:
+            resources:
+                cpu: "0.5"
+                memory: 1Gi
+        description: A Microsoft Foundry hosted agent that connects conversational design requests to official Figma MCP operations and native Figma plugin commands.
+        displayName: DesignBridge-Hackathon
+        environmentVariables:
+            - name: AZURE_AI_MODEL_DEPLOYMENT_NAME
+              value: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
+            - name: FIGMA_BRIDGE_API_URL
+              value: ${FIGMA_BRIDGE_API_URL}
+            - name: FIGMA_BRIDGE_API_SCOPE
+              value: ${FIGMA_BRIDGE_API_SCOPE}
+            - name: FIGMA_MCP_TIMEOUT
+              value: "900"
+            - name: DESIGN_GENERATION_TIMEOUT
+              value: "900"
+            - name: SSE_HEARTBEAT_INTERVAL
+              value: "10"
+            - name: TOOLBOX_ENDPOINT
+              value: ${TOOLBOX_DESIGNBRIDGE_TOOLS_MCP_ENDPOINT}
+        kind: hosted
+        metadata:
+            tags:
+                - AI Agent Hosting
+                - GitHub Copilot SDK
+                - Invocations Protocol
+                - Streaming
+        name: DesignBridge-Hackathon
+        protocols:
+            - protocol: invocations
+              version: 2.0.0
+    ai-project:
+        host: azure.ai.project
+        deployments:
+            - model:
+                format: OpenAI
+                name: gpt-5.4-mini
+                version: "2026-03-17"
+              name: gpt-5.4-mini
+              sku:
+                capacity: 50
+                name: GlobalStandard
+            - model:
+                format: OpenAI
+                name: gpt-5.6-terra
+                version: "2026-07-09"
+              name: gpt-5.6-terra
+              sku:
+                capacity: 50
+                name: GlobalStandard
+    design-bridge-api:
+        project: src/design-bridge-api
+        host: function
+        language: python
+infra:
+    provider: microsoft.foundry
+    path: infra/foundry

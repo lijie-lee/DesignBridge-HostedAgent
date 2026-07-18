@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/contracts/design-command.schema.json",
+  "title": "Figma Design Command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "variables", "nodes"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "variables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variable" }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"
+    },
+    "fill": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "color"],
+          "properties": {
+            "type": { "const": "SOLID" },
+            "color": { "$ref": "#/$defs/color" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "variableRef"],
+          "properties": {
+            "type": { "const": "VARIABLE" },
+            "variableRef": { "$ref": "#/$defs/ref" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "fills": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fill" },
+      "maxItems": 16
+    },
+    "padding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": { "type": "number", "minimum": 0 },
+        "right": { "type": "number", "minimum": 0 },
+        "bottom": { "type": "number", "minimum": 0 },
+        "left": { "type": "number", "minimum": 0 }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "horizontal": { "enum": ["MIN", "CENTER", "MAX", "STRETCH", "SCALE"] },
+        "vertical": { "enum": ["MIN", "CENTER", "MAX", "STRETCH", "SCALE"] }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["NONE", "HORIZONTAL", "VERTICAL"] },
+        "gap": { "type": "number", "minimum": 0 },
+        "padding": { "$ref": "#/$defs/padding" },
+        "primaryAxisAlign": { "enum": ["MIN", "CENTER", "MAX", "SPACE_BETWEEN"] },
+        "counterAxisAlign": { "enum": ["MIN", "CENTER", "MAX", "BASELINE"] }
+      }
+    },
+    "variable": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "type", "value"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "type": { "const": "COLOR" },
+            "value": { "$ref": "#/$defs/color" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "type", "value"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "type": { "const": "NUMBER" },
+            "value": { "type": "number" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "type", "value"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "type": { "const": "STRING" },
+            "value": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "type", "value"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "type": { "const": "BOOLEAN" },
+            "value": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "FRAME" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "fills": { "$ref": "#/$defs/fills" },
+        "strokes": { "$ref": "#/$defs/fills" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cornerRadius": { "type": "number", "minimum": 0 },
+        "layout": { "$ref": "#/$defs/layout" },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "content"],
+      "properties": {
+        "type": { "const": "TEXT" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "content": { "type": "string" },
+        "fontFamily": { "type": "string", "minLength": 1 },
+        "fontStyle": { "type": "string", "minLength": 1 },
+        "fontSize": { "type": "number", "exclusiveMinimum": 0 },
+        "lineHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "textAlign": { "enum": ["LEFT", "CENTER", "RIGHT", "JUSTIFIED"] },
+        "color": { "$ref": "#/$defs/color" },
+        "colorVariableRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "shape": {
+      "oneOf": [
+        { "$ref": "#/$defs/rectangle" },
+        { "$ref": "#/$defs/ellipse" }
+      ]
+    },
+    "rectangle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "RECTANGLE" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "fills": { "$ref": "#/$defs/fills" },
+        "strokes": { "$ref": "#/$defs/fills" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cornerRadius": { "type": "number", "minimum": 0 },
+        "constraints": { "$ref": "#/$defs/constraints" }
+      }
+    },
+    "ellipse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "ELLIPSE" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "fills": { "$ref": "#/$defs/fills" },
+        "strokes": { "$ref": "#/$defs/fills" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "constraints": { "$ref": "#/$defs/constraints" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url", "width", "height"],
+      "properties": {
+        "type": { "const": "IMAGE" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cornerRadius": { "type": "number", "minimum": 0 },
+        "constraints": { "$ref": "#/$defs/constraints" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "const": "COMPONENT" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "fills": { "$ref": "#/$defs/fills" },
+        "strokes": { "$ref": "#/$defs/fills" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cornerRadius": { "type": "number", "minimum": 0 },
+        "layout": { "$ref": "#/$defs/layout" },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      }
+    },
+    "componentSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref", "variants"],
+      "properties": {
+        "type": { "const": "COMPONENT_SET" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/component" }
+        }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "componentRef"],
+      "properties": {
+        "type": { "const": "INSTANCE" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "name": { "type": "string", "maxLength": 200 },
+        "visible": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "componentRef": { "$ref": "#/$defs/ref" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "constraints": { "$ref": "#/$defs/constraints" }
+      }
+    },
+    "node": {
+      "oneOf": [
+        { "$ref": "#/$defs/frame" },
+        { "$ref": "#/$defs/text" },
+        { "$ref": "#/$defs/shape" },
+        { "$ref": "#/$defs/image" },
+        { "$ref": "#/$defs/component" },
+        { "$ref": "#/$defs/componentSet" },
+        { "$ref": "#/$defs/instance" }
+      ]
+    }
+  }
+}

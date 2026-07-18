@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light dark; font-family: ui-sans-serif, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; color: var(--figma-color-text); background: var(--figma-color-bg); }
+    h1 { margin: 0 0 20px; font-size: 18px; letter-spacing: 0; }
+    label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+    textarea { width: 100%; height: 120px; resize: none; padding: 10px 12px; border: 1px solid var(--figma-color-border); border-radius: 5px; background: var(--figma-color-bg); color: inherit; font: inherit; font-size: 12px; line-height: 1.5; letter-spacing: 0; }
+    textarea:focus { outline: 2px solid var(--figma-color-border-brand); outline-offset: -1px; }
+    button { width: 100%; height: 36px; margin-top: 12px; padding: 0 14px; border: 0; border-radius: 5px; color: var(--figma-color-text-onbrand); background: var(--figma-color-bg-brand); font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    #status { min-height: 18px; margin-top: 14px; font-size: 12px; color: var(--figma-color-text-secondary); }
+  </style>
+</head>
+<body>
+  <h1>Foundry Design Bridge</h1>
+  <label for="prompt">Describe the design</label>
+  <textarea id="prompt" spellcheck="true" placeholder="A mobile checkout flow with delivery, payment, and confirmation screens"></textarea>
+  <button id="generate">Generate in Figma</button>
+  <div id="status" role="status" aria-live="polite">Waiting for agent operations...</div>
+  <script>
+    const prompt = document.getElementById("prompt");
+    const generate = document.getElementById("generate");
+    const status = document.getElementById("status");
+    function busy(value, message) { prompt.disabled = value; generate.disabled = value; status.textContent = message; }
+    generate.onclick = () => {
+      if (!prompt.value.trim()) { status.textContent = "Enter a design prompt."; prompt.focus(); return; }
+      busy(true, "Generating and creating Figma content...");
+      parent.postMessage({ pluginMessage: { type: "generate", prompt: prompt.value } }, "*");
+    };
+    onmessage = ({ data }) => {
+      const message = data.pluginMessage;
+      if (message.type === "complete") {
+        busy(false, `Created ${message.name} in Figma.`);
+      } else if (message.type === "error") {
+        busy(false, message.message);
+      } else if (message.type === "queue-complete") {
+        status.textContent = `Applied ${message.name} from the agent.`;
+      } else if (message.type === "queue-error") {
+        status.textContent = message.message;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FIGMA_AGENT_ENDPOINT": "",
+    "FIGMA_AGENT_TIMEOUT": "900",
+    "FIGMA_JOB_TTL_SECONDS": "960",
+    "TABLE_STORAGE_ENDPOINT": ""
+  }
+}

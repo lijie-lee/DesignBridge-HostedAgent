@@ -1,0 +1,1 @@
+Creates secure one-time Figma design jobs from natural-language design requests through the Azure Function bridge.

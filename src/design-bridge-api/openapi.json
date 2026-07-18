@@ -1,0 +1,232 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Foundry Figma Design Bridge",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/api" }],
+  "paths": {
+    "/designs": {
+      "post": {
+        "operationId": "generateDesign",
+        "summary": "Generate a native Figma design command through the hosted agent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated design command",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "./design-command.schema.json" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "502": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/jobs": {
+      "post": {
+        "operationId": "createDesignJob",
+        "summary": "Create a short-lived Figma design job",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "./design-command.schema.json" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Job created" },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/jobs/next": {
+      "get": {
+        "operationId": "claimNextDesignJob",
+        "summary": "Claim the oldest pending Figma design job",
+        "responses": {
+          "200": { "description": "Job claimed" },
+          "204": { "description": "No pending job" }
+        }
+      }
+    },
+    "/figma-mcp/jobs": {
+      "post": {
+        "operationId": "createOfficialFigmaMcpJob",
+        "summary": "Create a short-lived official Figma MCP job",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "request", "figmaUrl"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["official-figma-mcp"] },
+                  "request": { "type": "string", "minLength": 1 },
+                  "figmaUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Official Figma MCP job created" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/figma-mcp/companion": {
+      "get": {
+        "operationId": "getOfficialFigmaMcpCompanionStatus",
+        "summary": "Read local official Figma MCP companion liveness",
+        "responses": {
+          "200": { "description": "Companion is online or offline" }
+        }
+      },
+      "post": {
+        "operationId": "heartbeatOfficialFigmaMcpCompanion",
+        "summary": "Refresh local official Figma MCP companion liveness",
+        "responses": {
+          "200": { "description": "Companion heartbeat accepted" }
+        }
+      }
+    },
+    "/figma-mcp/jobs/next": {
+      "get": {
+        "operationId": "claimNextOfficialFigmaMcpJob",
+        "summary": "Claim the oldest pending official Figma MCP job",
+        "responses": {
+          "200": { "description": "Official Figma MCP job claimed" },
+          "204": { "description": "No pending official Figma MCP job" }
+        }
+      }
+    },
+    "/figma-mcp/jobs/{code}": {
+      "get": {
+        "operationId": "getOfficialFigmaMcpJob",
+        "summary": "Read official Figma MCP job status without claiming it",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Code" }],
+        "responses": {
+          "200": {
+            "description": "Pending, running, or completed job status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["pending", "running", "completed"]
+                    },
+                    "result": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "410": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/jobs/{code}": {
+      "get": {
+        "operationId": "redeemDesignJob",
+        "summary": "Redeem a one-time design job",
+        "parameters": [{ "$ref": "#/components/parameters/Code" }],
+        "responses": {
+          "200": { "description": "Job claimed" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "410": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/jobs/{code}/complete": {
+      "post": {
+        "operationId": "completeDesignJob",
+        "summary": "Record the Figma plugin result",
+        "parameters": [{ "$ref": "#/components/parameters/Code" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["claimToken", "result"],
+                "properties": {
+                  "claimToken": { "type": "string" },
+                  "result": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Completion recorded" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    },
+    "parameters": {
+      "Code": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 8, "maxLength": 8 }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Structured error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["error"],
+              "properties": {
+                "error": {
+                  "type": "object",
+                  "required": ["code", "message"],
+                  "properties": {
+                    "code": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
